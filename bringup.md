@@ -33,7 +33,7 @@ Perform these checks before the first flash on every new board.
    * Measure voltage between `IO1` and `GND` with a multimeter:
      * At `V_BAT = 12.00 V` -> `V_ADC ≈ 1.286 V`
      * At `V_BAT = 12.60 V` -> `V_ADC ≈ 1.350 V`
-     * On USB only (without `+12V`) -> `V_ADC < 0.300 V` (`+12V_PROT` isolated by `Q1`).
+     * On USB only (without `+12V`) -> `V_ADC < 0.589 V` (`~0.462 V` measured at `TP9` due to ~4.3 V backfeed onto `+12V_PROT` from `+5V` USB).
 
 ### 1.3 USB-C Enumeration (Blank Board, `J2` / `IO19`, `IO20`)
 1. Connect `J2` via USB-C to the PC (without `+12V` or with `+12V` already established).
@@ -42,16 +42,28 @@ Perform these checks before the first flash on every new board.
 
 ---
 
-## 2. Flash & Single-Board Tests (USB-C Only)
+## 2. Quick Board Test (USB-C Only, No Jumpers, No `+12V`)
 
-1. Flash and open the serial console:
+There is **no separate test firmware**: the **Standard Hardware** firmware already embeds the interactive `obd2>` USB-C CDC test console and can smoke-test a board immediately with no jumpers installed and no `+12V` supply.
+
+> [!WARNING]
+> Do **not** flash a `VIRTUAL_BENCH` binary (LilyGO T-Display S3, `CONFIG_OBD2_VIRTUAL_BENCH=y`, Octal PSRAM) onto the custom OBD2 PCB. Always build the Standard Hardware profile from `sdkconfig.defaults` (`CONFIG_SPIRAM_MODE_QUAD=y` for `ESP32-S3-WROOM-1-N16R2`).
+
+1. Build and flash the Standard Hardware profile into an isolated directory (`build_std/`):
    ```powershell
-   idf.py -p COMx flash monitor
+   idf.py -B build_std -D SDKCONFIG="build_std\sdkconfig" -D SDKCONFIG_DEFAULTS="sdkconfig.defaults" build
+   idf.py -B build_std -D SDKCONFIG="build_std\sdkconfig" -p COMx flash monitor
    ```
-2. Verify the `obd2> ` prompt and run:
-   * `info` -> must display `ESP32-S3`, `Flash : 16 MB`, `PSRAM : 2 MB`, and the GPIO mapping.
+   *(If you need to re-verify PSRAM mode before flashing: `build_std/config/sdkconfig.h` must define `CONFIG_SPIRAM_MODE_QUAD 1` and must **not** define `CONFIG_OBD2_VIRTUAL_BENCH 1`.)*
+2. Verify the `obd2> ` prompt (115200 baud) and run the quick smoke tests:
+   * `info` -> must display `OBD2-firmware (STANDARD)`, `ESP32-S3`, `Flash : 16 MB`, `PSRAM : 2 MB`, and the GPIO mapping (`VBAT=IO1 LED=IO2 KLINE_RX=IO4 KLINE_TX=IO5 TWAI_TX=IO15 TWAI_RX=IO16`).
+   * `vbat` -> on USB only, must report `V_ADC < 589 mV` (`V_BAT < 5.5 V`, state `USB_ONLY`). On measured hardware, `TP3` (`GND`) to `TP9` (`VBAT_SENSE`) reads `~462 mV` due to backfeed from `+5V` USB onto `+12V_PROT`.
+   * `power` -> must report `State : USB_ONLY` and `Auto-sleep : DISARMED`.
    * `led breath`, `led blink`, `led solid`, `led burst`, `led sos`, `led duty 50` -> visually verify `LED1` (`IO2`).
-   * `vbat` -> on USB only, must report `V_ADC < 300 mV` (`V_BAT < 2.8 V`).
+   * `at ATI` -> must respond `ELM327 v1.5` (software ELM327 check).
+   * `sim status` -> must report the in-memory ECU simulator state (`RPM=850 ... DTCs=0`).
+
+*(Note: physical bus commands `kline echo`, `kline pulse`, and `can ping/pong` require `+12V` on `H3`/`J1`; `can` ACK requires jumpers / a second node.)*
 
 ---
 

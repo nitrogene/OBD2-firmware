@@ -32,7 +32,7 @@ The physical PCBA is a **single universal hardware design** that assumes one of 
 
 ### Target MCU & Electrical Boundaries
 - **Module:** `ESP32-S3-WROOM-1-N16R2` (Xtensa Dual-Core 32-bit LX7 up to 240 MHz)
-- **Memory:** 16 MB Quad SPI Flash, 2 MB Octal SPI PSRAM
+- **Memory:** 16 MB Quad SPI Flash, 2 MB Quad SPI PSRAM
 - **Logic Voltage:** `3.3V` (regulated by `U5` LDL1117S33R + `FB1`). **ESP32-S3 GPIOs are NOT 5V tolerant (`Vmax = 3.6 V`).**
 - **Vehicle Scope:** Strictly **12V passenger cars** (SAE J1962 Type A). Never connect to 24V commercial vehicles.
 
@@ -73,7 +73,7 @@ Attenuation ratio of `R12` (`100 kΩ`) and `R13` (`12 kΩ`):
 ### Voltage Thresholds & Expected Firmware Behavior
 | Condition | `V_BAT` | `V_ADC` | Expected Firmware Behavior |
 | :--- | :---: | :---: | :--- |
-| **USB Power Only (Bench Debug)** | `< 2.8 V` (~0 V) | `< 0.300 V` | `+12V_PROT` isolated by `Q1`. Suppress low-battery warnings. |
+| **USB Power Only (Bench Debug)** | `< 5.5 V` (~4.3 V measured) | `< 0.589 V` (~0.462 V measured) | USB-only bench power (accounts for ~4.3 V backfeed onto `+12V_PROT`). Suppress low-battery warnings and disarm auto-sleep. |
 | **Buck UVLO Hardware Cutoff** | `<= 8.01 V` | `<= 0.858 V` | Buck `U4` (TPS54331) shuts down cleanly; NVS Flash protected. |
 | **Critically Discharged** | `< 11.8 V` | `< 1.264 V` | Warn user; block heavy operations / flashing. |
 | **Nominal Resting Battery** | `12.4 V – 12.8 V` | `1.328 V – 1.371 V` | Engine off; arm 10-minute inactivity auto-sleep timer. |

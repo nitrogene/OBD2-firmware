@@ -11,7 +11,7 @@ extern "C" {
 #endif
 
 /* Voltage thresholds in millivolts (per README.md Section 4) */
-#define POWER_THRESH_USB_ONLY_MV 2800U
+#define POWER_THRESH_USB_ONLY_MV 5500U
 #define POWER_THRESH_CRITICAL_MV 11800U
 #define POWER_THRESH_ENGINE_ON_MV 13200U
 #define POWER_THRESH_OVERVOLTAGE_MV 15500U
@@ -23,8 +23,8 @@ extern "C" {
  * @brief Vehicle power state derived from VBAT_SENSE (IO1 / ADC1_CH0).
  */
 typedef enum {
-    POWER_STATE_USB_ONLY = 0,          /**< < 2.8 V: USB bench debug, +12V_PROT isolated */
-    POWER_STATE_UNDERVOLTAGE_CRITICAL, /**< 2.8 V - 11.799 V: Critically discharged */
+    POWER_STATE_USB_ONLY = 0,          /**< < 5.5 V: USB bench debug (allows ~4.3 V backfeed) */
+    POWER_STATE_UNDERVOLTAGE_CRITICAL, /**< 5.5 V - 11.799 V: Critically discharged */
     POWER_STATE_RESTING,               /**< 11.8 V - 13.199 V: Engine off / resting battery */
     POWER_STATE_ENGINE_RUNNING,        /**< 13.2 V - 15.500 V: Alternator active */
     POWER_STATE_OVERVOLTAGE            /**< > 15.5 V: Overvoltage fault */
