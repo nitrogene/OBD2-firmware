@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Booted Standard Hardware profile (`Flash: 16 MB`, `PSRAM: 2 MB Quad SPI`) and verified `LED1` (`IO2`) `breath` PWM and `SOS` overvoltage patterns visually.
   - Verified full `power_mgmt` state sweep on lab PSU (`H3`, `56 mA` idle at `12.0 V`): USB-only (`4.17 V`, `USB_ONLY`, auto-sleep disarmed), `10.0 V` (`9.70 V`, `CRITICAL_LOW`, auto-sleep armed), `12.0 V` (`11.73 V`, `CRITICAL_LOW`, auto-sleep armed), `12.6 V` (`12.35 V`, `RESTING`, auto-sleep armed), `14.1 V` (`13.87 V`, `ENGINE_RUNNING`, auto-sleep disarmed), and `16.1 V` (`15.95 V`, `OVERVOLTAGE`, `LED1` `SOS`).
   - Verified K-Line echo (`JP2` closed: `81 10 F1 81 -> ECHO OK` at `10,400 baud`), Fast-Init pulse trigger on `IO5`, and TWAI `500 kbps` TX startup (`0x7DF`, expected ACK timeout in single-board mode).
+  - Verified 10-minute auto-sleep (`10.0 V` `CRITICAL_LOW` -> `2 mA` / `0 W` Deep Sleep draw on lab PSU) and automatic `VBAT_SENSE > 13.2 V` wake-up (`14.0 V` -> `13.76 V`, `Wake cause: 4` `ESP_SLEEP_WAKEUP_TIMER`, `52 mA` / `0.7 W`, `LED1` resumed `breath`).
+  - Verified BLE 5.0 advertising and GATT UART (`OBD2-ELM327`, `0xFFF0`/`0xFFE0`, `RSSI -51 dBm`, `MTU 256`, `ATI`/`ATRV`/`AT+VER` OK).
+  - Verified Wi-Fi SoftAP (`OBD2-Scanner`) and embedded HTTP Web UI (`http://192.168.42.1/`).
 
 ## [0.4.2] - 2026-11-18
 
