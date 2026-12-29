@@ -5,6 +5,21 @@ All notable changes to `OBD2-firmware` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **PSRAM Configuration (`sdkconfig.defaults`, `sdkconfig.virtual_bench`)**: Switched `sdkconfig.defaults` to `CONFIG_SPIRAM_MODE_QUAD=y` for the `ESP32-S3-WROOM-1-N16R2` PCB (2 MB Quad SPI PSRAM) while keeping `CONFIG_SPIRAM_MODE_OCT=y` in `sdkconfig.virtual_bench` for LilyGO T-Display S3 (`N16R8`).
+- **USB-Only Threshold (`power_mgmt`)**: Raised `POWER_THRESH_USB_ONLY_MV` from `2800` to `5500 mV` to account for ~4.3 V backfeed from `+5V` USB onto `+12V_PROT` (`462 mV` measured across `TP3`–`TP9`), preventing false `CRITICAL_LOW` warnings and 10-minute auto-sleep during USB-only bench debugging.
+
+### Added
+- **Repository Hygiene & Quick Bring-Up Docs**: Added `SECURITY.md`, `CONTRIBUTING.md`, `.github/dependabot.yml` (`github-actions` + `uv`), and a quick USB-only board test guide in `bringup.md`.
+
+### Verified
+- **Single-Board Hardware Bring-Up (`ESP32-S3-WROOM-1-N16R2`, `COM8`)**:
+  - Booted Standard Hardware profile (`Flash: 16 MB`, `PSRAM: 2 MB Quad SPI`) and verified `LED1` (`IO2`) `breath` PWM and `SOS` overvoltage patterns visually.
+  - Verified full `power_mgmt` state sweep on lab PSU (`H3`, `56 mA` idle at `12.0 V`): USB-only (`4.17 V`, `USB_ONLY`, auto-sleep disarmed), `10.0 V` (`9.70 V`, `CRITICAL_LOW`, auto-sleep armed), `12.0 V` (`11.73 V`, `CRITICAL_LOW`, auto-sleep armed), `12.6 V` (`12.35 V`, `RESTING`, auto-sleep armed), `14.1 V` (`13.87 V`, `ENGINE_RUNNING`, auto-sleep disarmed), and `16.1 V` (`15.95 V`, `OVERVOLTAGE`, `LED1` `SOS`).
+  - Verified K-Line echo (`JP2` closed: `81 10 F1 81 -> ECHO OK` at `10,400 baud`), Fast-Init pulse trigger on `IO5`, and TWAI `500 kbps` TX startup (`0x7DF`, expected ACK timeout in single-board mode).
+
 ## [0.4.2] - 2026-11-18
 
 ### Fixed
