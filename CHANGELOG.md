@@ -5,11 +5,12 @@ All notable changes to `OBD2-firmware` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.3] - 2026-12-30
 
 ### Fixed
 - **PSRAM Configuration (`sdkconfig.defaults`, `sdkconfig.virtual_bench`)**: Switched `sdkconfig.defaults` to `CONFIG_SPIRAM_MODE_QUAD=y` for the `ESP32-S3-WROOM-1-N16R2` PCB (2 MB Quad SPI PSRAM) while keeping `CONFIG_SPIRAM_MODE_OCT=y` in `sdkconfig.virtual_bench` for LilyGO T-Display S3 (`N16R8`).
 - **USB-Only Threshold (`power_mgmt`)**: Raised `POWER_THRESH_USB_ONLY_MV` from `2800` to `5500 mV` to account for ~4.3 V backfeed from `+5V` USB onto `+12V_PROT` (`462 mV` measured across `TP3`–`TP9`), preventing false `CRITICAL_LOW` warnings and 10-minute auto-sleep during USB-only bench debugging.
+- **K-Line Fast-Init & `P4` Timing (`kline_driver`, `cli_commands`)**: Replaced `esp_rom_delay_us()` (which ran ~2.4x too fast at `240 MHz`, producing a `10.50 ms` Fast-Init pulse instead of `25 ms`) with an exact `esp_timer_get_time()` microsecond busy-wait loop; added `kline_drv_deinit()` and pre-set `IO5` output latch HIGH before `gpio_config()` to eliminate the `95 us` LOW glitch.
 
 ### Added
 - **Repository Hygiene & Quick Bring-Up Docs**: Added `SECURITY.md`, `CONTRIBUTING.md`, `.github/dependabot.yml` (`github-actions` + `uv`), and a quick USB-only board test guide in `bringup.md`.
@@ -22,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Verified 10-minute auto-sleep (`10.0 V` `CRITICAL_LOW` -> `2 mA` / `0 W` Deep Sleep draw on lab PSU), automatic `VBAT_SENSE > 13.2 V` wake-up (`14.0 V` -> `13.76 V`, `Wake cause: 4` `ESP_SLEEP_WAKEUP_TIMER`, `52 mA` / `0.7 W`, `LED1` resumed `breath`), and `ext1` GPIO LOW wake-up on `H1`/`H2` (`Wake cause: 3` `ESP_SLEEP_WAKEUP_EXT1`).
   - Verified BLE 5.0 advertising and GATT UART (`OBD2-ELM327`, `0xFFF0`/`0xFFE0`, `RSSI -51 dBm`, `MTU 256`, `ATI`/`ATRV`/`AT+VER` OK).
   - Verified Wi-Fi SoftAP (`OBD2-Scanner`) and embedded HTTP Web UI (`http://192.168.42.1/`).
+- **FX2LP Logic Analyzer Captures (`H1` / `H2`, `3.3V`)**:
+  - `kline echo` (`1 MHz`, `H1`): decoded `TX: 81 10 F1 81` / `RX: 81 10 F1 81` (`96-97 us`/bit at `10,400 baud`, `U3` echo delay `5-7 us`).
+  - `kline pulse` (`1 MHz`, `H1`, post-fix): `KLINE_TX = 25.004 ms`, `KLINE_RX = 25.005 ms` (`25 +- 1 ms`, zero glitches).
+  - `can ping 500` (`2 MHz`, `H2`): `20,076` edges on `TWAI_TX` echoed on `TWAI_RX` with exact `2 us`/bit (`500 kbps`) spacing (`4, 28, 24, 48` samples).
 
 ## [0.4.2] - 2026-11-18
 

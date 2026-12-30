@@ -23,7 +23,7 @@
 #include "esp_idf_version.h"
 #include "esp_log.h"
 #include "esp_psram.h"
-#include "esp_rom_sys.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
@@ -352,6 +352,7 @@ static int cmd_kline(int argc, char **argv) {
 
     if (strcmp(sub, "pulse") == 0) {
         /* Fast-Init wakeup pulse: 25 ms dominant (LOW on IO5) + 25 ms recessive (HIGH on IO5) */
+        (void)kline_drv_deinit();
         const gpio_config_t io_cfg = {
             .pin_bit_mask = (1ULL << BSP_PIN_KLINE_TX),
             .mode = GPIO_MODE_OUTPUT,
@@ -359,14 +360,18 @@ static int cmd_kline(int argc, char **argv) {
             .pull_down_en = GPIO_PULLDOWN_DISABLE,
             .intr_type = GPIO_INTR_DISABLE,
         };
-        (void)gpio_config(&io_cfg);
         (void)gpio_set_level(BSP_PIN_KLINE_TX, 1);
+        (void)gpio_config(&io_cfg);
         vTaskDelay(pdMS_TO_TICKS(10));
 
         (void)gpio_set_level(BSP_PIN_KLINE_TX, 0);
-        esp_rom_delay_us(25000);
+        int64_t deadline = esp_timer_get_time() + 25000LL;
+        while (esp_timer_get_time() < deadline) {
+        }
         (void)gpio_set_level(BSP_PIN_KLINE_TX, 1);
-        esp_rom_delay_us(25000);
+        deadline = esp_timer_get_time() + 25000LL;
+        while (esp_timer_get_time() < deadline) {
+        }
 
         printf("K-Line 25 ms dominant / 25 ms recessive Fast-Init pulse sent on IO%d\n",
                (int)BSP_PIN_KLINE_TX);

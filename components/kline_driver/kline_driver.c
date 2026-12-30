@@ -5,7 +5,6 @@
 #include "driver/uart.h"
 #include "esp_check.h"
 #include "esp_log.h"
-#include "esp_rom_sys.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -69,6 +68,12 @@ esp_err_t kline_drv_deinit(void) {
     return err;
 }
 
+static inline void delay_us_exact(uint32_t us) {
+    const int64_t deadline = esp_timer_get_time() + (int64_t)us;
+    while (esp_timer_get_time() < deadline) {
+    }
+}
+
 static void enforce_p3_gap(void) {
     int64_t elapsed_ms = (esp_timer_get_time() - s_last_tx_us) / 1000LL;
     if (elapsed_ms >= 0 && elapsed_ms < (int64_t)s_timings.p3_min_ms) {
@@ -94,7 +99,7 @@ static esp_err_t send_with_echo_check(const uint8_t *tx_frame, size_t tx_len) {
             return ESP_ERR_INVALID_RESPONSE;
         }
         if (s_timings.p4_min_ms > 0U && i + 1U < tx_len) {
-            esp_rom_delay_us((uint32_t)s_timings.p4_min_ms * 1000U);
+            delay_us_exact((uint32_t)s_timings.p4_min_ms * 1000U);
         }
     }
 
@@ -248,16 +253,17 @@ esp_err_t kline_drv_fast_init(uint8_t target_addr, uint8_t source_addr) {
         .pull_down_en = GPIO_PULLDOWN_DISABLE,
         .intr_type = GPIO_INTR_DISABLE,
     };
+    /* Drive output latch HIGH before enabling output mode to avoid a LOW glitch */
+    (void)gpio_set_level(BSP_PIN_KLINE_TX, 1);
     ESP_RETURN_ON_ERROR(gpio_config(&tx_cfg), TAG, "gpio_config fast init");
 
     /* Bus idle HIGH >= 300 ms, then 25 ms dominant LOW + 25 ms recessive HIGH */
-    (void)gpio_set_level(BSP_PIN_KLINE_TX, 1);
     vTaskDelay(pdMS_TO_TICKS(300));
 
     (void)gpio_set_level(BSP_PIN_KLINE_TX, 0);
-    esp_rom_delay_us(25000);
+    delay_us_exact(25000);
     (void)gpio_set_level(BSP_PIN_KLINE_TX, 1);
-    esp_rom_delay_us(25000);
+    delay_us_exact(25000);
 
     ESP_RETURN_ON_ERROR(install_uart(), TAG, "install_uart after fast init");
 
