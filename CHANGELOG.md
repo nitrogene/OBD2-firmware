@@ -5,6 +5,17 @@ All notable changes to `OBD2-firmware` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **K-Line Fast-Init ECU Simulator (`ecu_simulator`)**: Strip leading `0x00` break bytes produced by the `25 ms` Fast-Init LOW pulse at `10,400 baud` and wait briefly (`80 ms`) for a following `StartCommunication` frame before falling back to 5-baud slow-init draining.
+
+### Verified
+- **Dual-Board Mirror Bench (`COM9` ECU ↔ `COM8` Scanner, `J1` + `12.0 V` / `118 mA`)**:
+  - Verified `vbat` parity across harness (`1251 mV` ECU vs `1250 mV` Scanner).
+  - Verified `500 kbps` CAN `can pong` / `can ping` (`0x7DF -> 0x7E8: 06 41 00 BF`, `ESP_OK`).
+  - Verified end-to-end OBD-II over CAN (`sim start can` + `proto`/`ATSP0`): auto-detected `ISO 15765-4 (CAN 11/500) (6)` with NVS cache recall, read `0100`, dynamic `010C`/`0105`/`010D` (`850 -> 3200 RPM`, `88 -> 95 C`, `0 -> 90 km/h`), multi-frame ISO-TP `0902` VIN (`1G1JC5444R7252367`), and injected DTC `P0301` (`03` -> `43 01 03 01`).
+
 ## [0.4.3] - 2026-12-30
 
 ### Fixed

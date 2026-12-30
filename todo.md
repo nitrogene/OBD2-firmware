@@ -8,9 +8,8 @@
 
 ## Hardware & End-to-End Validation
 
-- [ ] **Execute Hardware Bring-Up Checklist ([`bringup.md`](bringup.md)):** Complete remaining dual-board CAN/K-Line mirror bench *(single-board USB-C, `+12V` PSU, `power_mgmt`, `LED1` PWM, BLE/Wi-Fi, and FX2LP logic analyzer captures on `H1`/`H2` validated)*.
-- [ ] **Validate `500 kbps` CAN Echo on Dual-Board Mirror Bench:** Test `can ping` / `can pong` with `JP1` CLOSED on both boards (`~60 Ω`).
-- [ ] **Validate K-Line & Auto-Detection on Hardware:** Verify `logic-analyzer` captures on `H1` for 5-baud & `25 ms` Fast-Init timings, dual-board K-Line echo, and live GM-Daewoo Kalos vehicle test.
+- [ ] **Execute Hardware Bring-Up Checklist ([`bringup.md`](bringup.md)):** Complete dual-board K-Line echo/Fast-Init validation *(single-board bring-up, FX2LP `H1`/`H2` captures, and dual-board CAN `500 kbps` + ISO-TP mirror bench validated; awaiting `U3` orientation rework on ECU board #2)*.
+- [ ] **Validate K-Line & Auto-Detection on Hardware:** Verify dual-board K-Line echo/Fast-Init (after `U3` rework on ECU board #2) and live GM-Daewoo Kalos vehicle test *(single-board `H1` `10,400 baud` echo and `25.004 ms` Fast-Init pulse validated)*.
 - [ ] **Validate Remaining End-to-End Client Compatibility:** Test Car Scanner over Wi-Fi (`192.168.42.1:35000`), `python-OBD`, OBD Fusion, custom Android client app (ELM327 + extended mode), and 12V-drop robustness on hardware *(Car Scanner BLE validated)*.
 
 ---
