@@ -9,7 +9,6 @@
 ## Hardware & End-to-End Validation
 
 - [ ] **Execute Hardware Bring-Up Checklist ([`bringup.md`](bringup.md)):** Complete remaining 8-channel USB logic analyzer captures on `H1`/`H2` and dual-board CAN/K-Line bench *(single-board USB-C, `+12V` PSU, `LED1` PWM, K-Line echo with `JP2` closed, and TWAI `500 kbps` TX startup validated)*.
-- [ ] **Validate Power Telemetry & Sleep on Hardware:** Verify `ext1` GPIO wake-up (`IO4`/`IO16` LOW) *(all 5 power states, 10-min auto-sleep at `2 mA`, and `VBAT_SENSE > 13.2 V` RTC timer wake-up `Wake cause: 4` validated)*.
 - [ ] **Validate `500 kbps` CAN Echo on Dual-Board Mirror Bench:** Test `can ping` / `can pong` with `JP1` CLOSED on both boards (`~60 Ω`).
 - [ ] **Validate K-Line & Auto-Detection on Hardware:** Verify `logic-analyzer` captures on `H1` for 5-baud & `25 ms` Fast-Init timings, dual-board K-Line echo, and live GM-Daewoo Kalos vehicle test.
 - [ ] **Validate Remaining End-to-End Client Compatibility:** Test Car Scanner over Wi-Fi (`192.168.42.1:35000`), `python-OBD`, OBD Fusion, custom Android client app (ELM327 + extended mode), and 12V-drop robustness on hardware *(Car Scanner BLE validated)*.
